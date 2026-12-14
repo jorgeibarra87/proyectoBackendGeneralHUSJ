@@ -58,9 +58,4 @@ public class TalentoHumanoDataSourceConfig {
                 .driverClassName("org.postgresql.Driver")
                 .build();
     }
-
-    @Bean
-    public JdbcTemplate talentohumanoTrazaJdbcTemplate(@Qualifier("talentohumanoTrazaDataSource") DataSource dataSource) {
-        return new JdbcTemplate(dataSource);
-    }
 }

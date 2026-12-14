@@ -1,7 +1,8 @@
 package com.husj.general.traslados.service.impl;
 
 import com.husj.general.traslados.model.dto.response.TrasladoResponseDTO;
-import com.husj.general.traslados.repository.TrasladoQuitadoRepository;
+import com.husj.general.traslados.model.entity.TrasladoQuitado;
+import com.husj.general.traslados.repository.TrasladoQuitadoJpaRepository;
 import com.husj.general.traslados.service.TrasladoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -9,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
@@ -19,13 +21,13 @@ import java.util.stream.Collectors;
 public class TrasladoServiceImpl implements TrasladoService {
 
     private final JdbcTemplate externalJdbcTemplate;
-    private final TrasladoQuitadoRepository trasladoQuitadoRepository;
+    private final TrasladoQuitadoJpaRepository quitadoJpaRepository;
 
     public TrasladoServiceImpl(
             @Qualifier("trasladosExternalJdbcTemplate") JdbcTemplate externalJdbcTemplate,
-            TrasladoQuitadoRepository trasladoQuitadoRepository) {
+            TrasladoQuitadoJpaRepository quitadoJpaRepository) {
         this.externalJdbcTemplate = externalJdbcTemplate;
-        this.trasladoQuitadoRepository = trasladoQuitadoRepository;
+        this.quitadoJpaRepository = quitadoJpaRepository;
     }
 
     private static final String QUERY = """
@@ -64,7 +66,10 @@ public class TrasladoServiceImpl implements TrasladoService {
         try {
             List<TrasladoResponseDTO> resultados = externalJdbcTemplate.query(QUERY, new TrasladoRowMapper(), startDate, endDate);
 
-            Set<String> quitados = trasladoQuitadoRepository.findIdentificadoresQuitados();
+            Set<String> quitados = quitadoJpaRepository.findAll().stream()
+                    .map(TrasladoQuitado::getIdentificador)
+                    .collect(Collectors.toSet());
+
             List<TrasladoResponseDTO> filtrados = resultados.stream()
                     .filter(dto -> dto.getOid() == null || !quitados.contains(dto.getOid()))
                     .collect(Collectors.toList());
@@ -83,13 +88,19 @@ public class TrasladoServiceImpl implements TrasladoService {
             log.info("No se recibieron traslados para quitar.");
             return;
         }
-        trasladoQuitadoRepository.quitar(traslados);
+        List<TrasladoQuitado> entities = traslados.stream()
+                .filter(t -> t.getOid() != null && !t.getOid().isBlank())
+                .map(this::toEntity)
+                .collect(Collectors.toList());
+        quitadoJpaRepository.saveAll(entities);
         log.info("Traslados internos quitados: {}", traslados.stream().map(TrasladoResponseDTO::getOid).toList());
     }
 
     @Override
     public List<TrasladoResponseDTO> listarQuitados() {
-        return trasladoQuitadoRepository.findQuitados();
+        return quitadoJpaRepository.findAllByOrderByFechaQuitadoDesc().stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -98,8 +109,33 @@ public class TrasladoServiceImpl implements TrasladoService {
             log.info("No se recibieron identificadores para restaurar.");
             return;
         }
-        trasladoQuitadoRepository.restaurar(oids);
+        quitadoJpaRepository.deleteAllById(oids);
         log.info("Traslados internos restaurados: {}", oids);
+    }
+
+    private TrasladoQuitado toEntity(TrasladoResponseDTO dto) {
+        TrasladoQuitado e = new TrasladoQuitado();
+        e.setIdentificador(dto.getOid() != null ? dto.getOid().trim() : null);
+        e.setHc(dto.getHc());
+        e.setNombre(dto.getNombre());
+        e.setFechaAtencion(dto.getFechaAtencion());
+        e.setHora(dto.getHora());
+        e.setArea(dto.getArea());
+        e.setDestino(dto.getDestino());
+        e.setFechaQuitado(LocalDateTime.now());
+        return e;
+    }
+
+    private TrasladoResponseDTO toDto(TrasladoQuitado e) {
+        TrasladoResponseDTO dto = new TrasladoResponseDTO();
+        dto.setOid(e.getIdentificador());
+        dto.setHc(e.getHc());
+        dto.setNombre(e.getNombre());
+        dto.setFechaAtencion(e.getFechaAtencion());
+        dto.setHora(e.getHora());
+        dto.setArea(e.getArea());
+        dto.setDestino(e.getDestino());
+        return dto;
     }
 
     private LocalDate parseFecha(String fecha) {

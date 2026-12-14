@@ -58,9 +58,4 @@ public class TrasladosDataSourceConfig {
                 .driverClassName("org.postgresql.Driver")
                 .build();
     }
-
-    @Bean
-    public JdbcTemplate trasladosQuitadosJdbcTemplate(@Qualifier("trasladosQuitadosDataSource") DataSource dataSource) {
-        return new JdbcTemplate(dataSource);
-    }
 }
