@@ -1,4 +1,4 @@
-package com.husj.general.traslados.model.dto.response;
+package com.husj.general.traslados_internos_urgencias.model.dto.response;
 
 import lombok.Data;
 

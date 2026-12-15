@@ -1,4 +1,4 @@
-package com.husj.general.traslados.model.entity;
+package com.husj.general.traslados_internos_urgencias.model.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

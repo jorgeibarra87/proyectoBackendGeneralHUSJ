@@ -12,8 +12,8 @@ proyectoBackendGeneral/
 ├── build.gradle.kts           # config común (java-library, Spring Boot, Lombok)
 ├── core/                      # módulo compartido: seguridad, CORS, utilidades
 │   └── com.husj.general.core
-├── traslados/                 # módulo "traslados internos"
-│   └── com.husj.general.traslados
+├── traslados_internos_urgencias/   # módulo "traslados internos de urgencias"
+│   └── com.husj.general.traslados_internos_urgencias
 ├── talentohumano/             # módulo "talento humano" (retiro/activación de usuarios)
 │   └── com.husj.general.talentohumano
 ├── app/                       # aplicación arrancable (única) que ensambla todo
@@ -23,7 +23,7 @@ proyectoBackendGeneral/
 ```
 
 - `app` es el **único** módulo con el plugin `org.springframework.boot` (produce el jar ejecutable y `bootRun`).
-- `core`, `traslados` y `talentohumano` son **librerías** (`java-library`) que `app` incluye.
+- `core`, `traslados_internos_urgencias` y `talentohumano` son **librerías** (`java-library`) que `app` incluye.
 - El escaneo de componentes de Spring cubre `com.husj.general.*`, por lo que los
   controllers/services de cada módulo se registran automáticamente.
 
@@ -70,7 +70,7 @@ No se necesita tocar `core` ni otros módulos.
 
 - **Paquete base**: `com.husj.general`.
 - **Prefijo de rutas**: cada módulo expone sus endpoints con un prefijo propio.
-  Por ejemplo, traslados usa `/api/traslados-internos` y talento humano usa
+  Por ejemplo, traslados_internos_urgencias usa `/api/traslados-internos` y talento humano usa
   `/api/talento-humano`.
 - **DataSources**: cada módulo define su propio `DataSource` de PostgreSQL para sus
   tablas JPA, con **nombres únicos** (usa `@Qualifier`, evita `@Primary`).

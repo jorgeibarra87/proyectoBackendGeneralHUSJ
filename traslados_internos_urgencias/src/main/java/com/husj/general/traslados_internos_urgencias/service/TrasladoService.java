@@ -1,6 +1,6 @@
-package com.husj.general.traslados.service;
+package com.husj.general.traslados_internos_urgencias.service;
 
-import com.husj.general.traslados.model.dto.response.TrasladoResponseDTO;
+import com.husj.general.traslados_internos_urgencias.model.dto.response.TrasladoResponseDTO;
 
 import java.util.List;
 

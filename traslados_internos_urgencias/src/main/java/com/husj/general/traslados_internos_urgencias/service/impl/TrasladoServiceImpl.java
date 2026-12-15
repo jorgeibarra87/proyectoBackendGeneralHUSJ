@@ -1,9 +1,9 @@
-package com.husj.general.traslados.service.impl;
+package com.husj.general.traslados_internos_urgencias.service.impl;
 
-import com.husj.general.traslados.model.dto.response.TrasladoResponseDTO;
-import com.husj.general.traslados.model.entity.TrasladoQuitado;
-import com.husj.general.traslados.repository.TrasladoQuitadoJpaRepository;
-import com.husj.general.traslados.service.TrasladoService;
+import com.husj.general.traslados_internos_urgencias.model.dto.response.TrasladoResponseDTO;
+import com.husj.general.traslados_internos_urgencias.model.entity.TrasladoQuitado;
+import com.husj.general.traslados_internos_urgencias.repository.TrasladoQuitadoJpaRepository;
+import com.husj.general.traslados_internos_urgencias.service.TrasladoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

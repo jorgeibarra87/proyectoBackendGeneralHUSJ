@@ -1,4 +1,4 @@
-package com.husj.general.traslados.config;
+package com.husj.general.traslados_internos_urgencias.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

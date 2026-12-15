@@ -1,4 +1,4 @@
-package com.husj.general.traslados.config;
+package com.husj.general.traslados_internos_urgencias.config;
 
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -16,7 +16,7 @@ import java.util.Map;
 
 @Configuration
 @EnableJpaRepositories(
-        basePackages = "com.husj.general.traslados.repository",
+        basePackages = "com.husj.general.traslados_internos_urgencias.repository",
         entityManagerFactoryRef = "trasladosEntityManagerFactory",
         transactionManagerRef = "trasladosTransactionManager"
 )
@@ -27,7 +27,7 @@ public class TrasladosJpaConfig {
             @Qualifier("trasladosQuitadosDataSource") DataSource dataSource) {
         LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(dataSource);
-        em.setPackagesToScan("com.husj.general.traslados.model.entity");
+        em.setPackagesToScan("com.husj.general.traslados_internos_urgencias.model.entity");
         em.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
         Map<String, Object> properties = new HashMap<>();

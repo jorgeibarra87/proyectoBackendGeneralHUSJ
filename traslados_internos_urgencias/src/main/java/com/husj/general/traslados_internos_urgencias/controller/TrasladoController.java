@@ -1,7 +1,7 @@
-package com.husj.general.traslados.controller;
+package com.husj.general.traslados_internos_urgencias.controller;
 
-import com.husj.general.traslados.model.dto.response.TrasladoResponseDTO;
-import com.husj.general.traslados.service.TrasladoService;
+import com.husj.general.traslados_internos_urgencias.model.dto.response.TrasladoResponseDTO;
+import com.husj.general.traslados_internos_urgencias.service.TrasladoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
