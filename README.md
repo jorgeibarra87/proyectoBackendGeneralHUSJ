@@ -23,7 +23,7 @@ proyectoBackendGeneral/
 ```
 
 - `app` es el **único** módulo con el plugin `org.springframework.boot` (produce el jar ejecutable y `bootRun`).
-- `core` y `traslados` son **librerías** (`java-library`) que `app` incluye.
+- `core`, `traslados` y `talentohumano` son **librerías** (`java-library`) que `app` incluye.
 - El escaneo de componentes de Spring cubre `com.husj.general.*`, por lo que los
   controllers/services de cada módulo se registran automáticamente.
 
@@ -40,6 +40,23 @@ gradlew.bat :app:bootRun
 ```
 
 Puerto por defecto: `8100` (cambiable en `app/src/main/resources/application.properties`).
+
+## Integración con el microservicio de Dinámica
+
+Las consultas a Dinámica se hacen por **REST** (no por conexión directa a SQL Server):
+
+1. El frontend llama a este backend con el `Authorization: Bearer <jwt>` del usuario.
+2. `core/.../client/DinamicaRestClient` reenvía ese mismo JWT al microservicio.
+3. La URL base del microservicio se toma de `optimus.base.url` (la **misma** que usa el
+   proxy de login, para que siempre apunten al mismo servidor).
+
+Clientes por módulo:
+
+- `traslados/.../client/TrasladosDinamicaClient` → `GET /api-dinamica/traslados-internos`
+- `talentohumano/.../client/TalentohumanoDinamicaClient` → `POST /api-dinamica/usuarios/retirar`, `POST /api-dinamica/usuarios/activar`, `GET /api-dinamica/usuarios/{documento}`
+
+> Los endpoints `/api-dinamica/*` deben estar expuestos en el microservicio de Dinámica
+> (protegidos con JWT).
 
 ## Cómo añadir un módulo nuevo
 
@@ -64,9 +81,9 @@ No se necesita tocar `core` ni otros módulos.
 - **Prefijo de rutas**: cada módulo expone sus endpoints con un prefijo propio.
   El módulo traslados usa `/api-dinamica/traslados-internos` (para coincidir con
   la ruta que ya consume el frontend).
-- **DataSources**: cada módulo define sus propios `DataSource`/`JdbcTemplate` con
-  **nombres de únicos** (usa `@Qualifier`, evita `@Primary`). Si un segundo
-  módulo necesita una BD, usa un nombre distinto (ej. `otroExternalDataSource`).
+- **DataSources**: cada módulo define su propio `DataSource` de PostgreSQL para sus
+  tablas JPA, con **nombres únicos** (usa `@Qualifier`, evita `@Primary`). Dinámica
+  NO usa datasource: se consume por REST (ver sección de integración).
 - **Configuración compartida** (seguridad, CORS, excepciones, utilidades) va en `core`.
 
 ## Configuración de conexiones y secretos
@@ -74,7 +91,7 @@ No se necesita tocar `core` ni otros módulos.
 Las **contraseñas**. Se manejan así:
 
 - `application.properties` (se sube a Git): solo configuración no sensible y
-  referencias a variables de entorno (ej. `${SQLSERVER_DINAMICA_PASSWORD:}`).
+  referencias a variables de entorno (ej. `${POSTGRES_QUITADOS_PASSWORD:}`).
 - `application-local.properties` (NO se sube, está en `.gitignore`): contraseñas
   del entorno local.
 - `.env.example` (se sube): plantilla con las variables de entorno necesarias.
@@ -94,12 +111,10 @@ En producción **NO usar el perfil `local`**. Definir las variables de entorno (
 de Kubernetes) y sobreescribir el perfil activo:
 
 - `SPRING_PROFILES_ACTIVE=prod`
-- `SQLSERVER_DINAMICA_PASSWORD=...`
 - `POSTGRES_QUITADOS_PASSWORD=...`
 - `POSTGRES_TALENTO_HUMANO_PASSWORD=...`
 
-### DataSources
+### DataSources (PostgreSQL)
 
-- SQL Server (Dinámica, solo lectura): `spring.datasource.external.*`
-- PostgreSQL (traslados - tabla de quitados): `spring.datasource.quitados.*`
-- PostgreSQL (talento humano - tabla de traza): `spring.datasource.talentohumano-traza.*`
+- Traslados - tabla de quitados: `spring.datasource.quitados.*`
+- Talento humano - tabla de traza: `spring.datasource.talentohumano-traza.*`
