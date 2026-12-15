@@ -1,17 +1,20 @@
-package com.husj.general.talentohumano.repository;
+package com.husj.general.talentohumano.client.impl;
 
+import com.husj.general.talentohumano.client.TalentohumanoDinamicaClient;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /**
- * Consultas directas a Dinámica (SQL Server). Se mantienen con JDBC.
- * (Pendiente: pasar por el microservicio de Dinámica en lugar de la conexión directa.)
+ * Acceso directo a Dinámica (SQL Server) mediante JDBC.
+ * Se activa con la propiedad dinamica.mode=jdbc.
  */
-@Repository
-public class DinamicaUsuarioRepository {
+@Component
+@ConditionalOnProperty(name = "dinamica.mode", havingValue = "jdbc")
+public class JdbcTalentohumanoDinamicaClient implements TalentohumanoDinamicaClient {
 
     private static final String UPDATE_RETIRAR = "UPDATE GENUSUARIO SET USUESTADO = 4 WHERE USUNOMBRE = ?";
     private static final String UPDATE_ACTIVAR = "UPDATE GENUSUARIO SET USUESTADO = 1 WHERE USUNOMBRE = ?";
@@ -19,19 +22,22 @@ public class DinamicaUsuarioRepository {
 
     private final JdbcTemplate dinamicaJdbcTemplate;
 
-    public DinamicaUsuarioRepository(@Qualifier("talentohumanoExternalJdbcTemplate") JdbcTemplate dinamicaJdbcTemplate) {
+    public JdbcTalentohumanoDinamicaClient(@Qualifier("talentohumanoExternalJdbcTemplate") JdbcTemplate dinamicaJdbcTemplate) {
         this.dinamicaJdbcTemplate = dinamicaJdbcTemplate;
     }
 
-    public int retirar(String documento) {
+    @Override
+    public int retirarUsuario(String documento) {
         return dinamicaJdbcTemplate.update(UPDATE_RETIRAR, documento);
     }
 
-    public int activar(String documento) {
+    @Override
+    public int activarUsuario(String documento) {
         return dinamicaJdbcTemplate.update(UPDATE_ACTIVAR, documento);
     }
 
-    public String findNombreUsuario(String documento) {
+    @Override
+    public String buscarNombreUsuario(String documento) {
         List<String> list = dinamicaJdbcTemplate.query(SELECT_USUDESCRI,
                 (rs, i) -> rs.getString("USUDESCRI"), documento);
         return list.isEmpty() ? null : list.get(0);

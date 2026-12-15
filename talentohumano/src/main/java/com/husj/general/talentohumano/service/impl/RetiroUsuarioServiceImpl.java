@@ -4,7 +4,7 @@ import com.husj.general.talentohumano.model.dto.request.ActivarUsuarioRequest;
 import com.husj.general.talentohumano.model.dto.request.RetiroUsuarioRequest;
 import com.husj.general.talentohumano.model.dto.response.RetiroUsuarioTrazaDTO;
 import com.husj.general.talentohumano.model.entity.RetiroUsuarioTraza;
-import com.husj.general.talentohumano.repository.DinamicaUsuarioRepository;
+import com.husj.general.talentohumano.client.TalentohumanoDinamicaClient;
 import com.husj.general.talentohumano.repository.RetiroUsuarioTrazaJpaRepository;
 import com.husj.general.talentohumano.service.RetiroUsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RetiroUsuarioServiceImpl implements RetiroUsuarioService {
 
-    private final DinamicaUsuarioRepository dinamicaRepository;
+    private final TalentohumanoDinamicaClient dinamicaClient;
     private final RetiroUsuarioTrazaJpaRepository trazaJpaRepository;
 
     @Override
@@ -31,7 +31,7 @@ public class RetiroUsuarioServiceImpl implements RetiroUsuarioService {
         }
         documento = documento.trim();
 
-        int afectados = dinamicaRepository.retirar(documento);
+        int afectados = dinamicaClient.retirarUsuario(documento);
         if (afectados > 0) {
             registrarTraza(documento, request.getUsuarioRetira(), request.getNombreUsuarioRetira(), request.getObservacion(), "INACTIVO");
             log.info("Usuario {} retirado por {}", documento, request.getUsuarioRetira());
@@ -49,7 +49,7 @@ public class RetiroUsuarioServiceImpl implements RetiroUsuarioService {
         }
         documento = documento.trim();
 
-        int afectados = dinamicaRepository.activar(documento);
+        int afectados = dinamicaClient.activarUsuario(documento);
         if (afectados > 0) {
             registrarTraza(documento, request.getUsuarioActiva(), request.getNombreUsuarioActiva(), request.getObservacion(), "ACTIVO");
             log.info("Usuario {} activado por {}", documento, request.getUsuarioActiva());
@@ -64,7 +64,7 @@ public class RetiroUsuarioServiceImpl implements RetiroUsuarioService {
         if (documento == null || documento.isBlank()) {
             throw new IllegalArgumentException("El documento del usuario es obligatorio");
         }
-        return dinamicaRepository.findNombreUsuario(documento.trim());
+        return dinamicaClient.buscarNombreUsuario(documento.trim());
     }
 
     @Override

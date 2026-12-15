@@ -15,8 +15,8 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 public class ProxyController {
 
-    //@Value("${optimus.base.url:http://dev.soluciones.local}")
-    @Value("${optimus.base.url:https://dev.husjp.duckdns.org/}")
+    //@Value("${optimus.base.url:https://dev.husjp.duckdns.org/}")
+    @Value("${optimus.base.url:https://husjp.duckdns.org/}")
     private String optimusBaseUrl;
 
     private final RestTemplate restTemplate = new RestTemplate();
