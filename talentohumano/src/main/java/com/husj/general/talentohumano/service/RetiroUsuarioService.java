@@ -1,18 +1,12 @@
 package com.husj.general.talentohumano.service;
 
-import com.husj.general.talentohumano.model.dto.request.ActivarUsuarioRequest;
-import com.husj.general.talentohumano.model.dto.request.RetiroUsuarioRequest;
 import com.husj.general.talentohumano.model.dto.response.RetiroUsuarioTrazaDTO;
 
 import java.util.List;
 
 public interface RetiroUsuarioService {
 
-    int retirar(RetiroUsuarioRequest request);
-
-    int activar(ActivarUsuarioRequest request);
-
-    String buscarNombreUsuario(String documento);
+    RetiroUsuarioTrazaDTO registrarTraza(RetiroUsuarioTrazaDTO dto);
 
     List<RetiroUsuarioTrazaDTO> listarTraza();
 

@@ -1,6 +1,5 @@
 package com.husj.general.traslados.service.impl;
 
-import com.husj.general.traslados.client.TrasladosDinamicaClient;
 import com.husj.general.traslados.model.dto.response.TrasladoResponseDTO;
 import com.husj.general.traslados.model.entity.TrasladoQuitado;
 import com.husj.general.traslados.repository.TrasladoQuitadoJpaRepository;
@@ -10,44 +9,16 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 @Slf4j
 public class TrasladoServiceImpl implements TrasladoService {
 
-    private final TrasladosDinamicaClient dinamicaClient;
     private final TrasladoQuitadoJpaRepository quitadoJpaRepository;
 
-    public TrasladoServiceImpl(
-            TrasladosDinamicaClient dinamicaClient,
-            TrasladoQuitadoJpaRepository quitadoJpaRepository) {
-        this.dinamicaClient = dinamicaClient;
+    public TrasladoServiceImpl(TrasladoQuitadoJpaRepository quitadoJpaRepository) {
         this.quitadoJpaRepository = quitadoJpaRepository;
-    }
-
-    @Override
-    public List<TrasladoResponseDTO> listarPorRangoFechas(String fechaInicio, String fechaFin) {
-        log.info("Consultando traslados internos desde urgencias entre {} y {}", fechaInicio, fechaFin);
-
-        try {
-            List<TrasladoResponseDTO> resultados = dinamicaClient.listarTraslados(fechaInicio, fechaFin);
-
-            Set<String> quitados = quitadoJpaRepository.findAll().stream()
-                    .map(TrasladoQuitado::getIdentificador)
-                    .collect(Collectors.toSet());
-
-            List<TrasladoResponseDTO> filtrados = resultados.stream()
-                    .filter(dto -> dto.getOid() == null || !quitados.contains(dto.getOid()))
-                    .collect(Collectors.toList());
-
-            log.info("Total registros: {} (quitados excluidos: {})", filtrados.size(), resultados.size() - filtrados.size());
-            return filtrados;
-        } catch (Exception e) {
-            log.error("Error al consultar traslados internos", e);
-            throw new RuntimeException("Error al consultar traslados internos: " + e.getMessage(), e);
-        }
     }
 
     @Override

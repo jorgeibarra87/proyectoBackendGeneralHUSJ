@@ -6,8 +6,6 @@ import java.util.List;
 
 public interface TrasladoService {
 
-    List<TrasladoResponseDTO> listarPorRangoFechas(String fechaInicio, String fechaFin);
-
     void quitar(List<TrasladoResponseDTO> traslados);
 
     List<TrasladoResponseDTO> listarQuitados();

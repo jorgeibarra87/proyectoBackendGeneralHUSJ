@@ -1,7 +1,5 @@
 package com.husj.general.talentohumano.controller;
 
-import com.husj.general.talentohumano.model.dto.request.ActivarUsuarioRequest;
-import com.husj.general.talentohumano.model.dto.request.RetiroUsuarioRequest;
 import com.husj.general.talentohumano.model.dto.response.RetiroUsuarioTrazaDTO;
 import com.husj.general.talentohumano.service.RetiroUsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,50 +20,19 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api-dinamica/talento-humano")
+@RequestMapping("/api/talento-humano")
 @RequiredArgsConstructor
-@Tag(name = "Talento Humano", description = "Retiro, activación de usuarios y gestión de la traza")
+@Tag(name = "Talento Humano", description = "Gestión de la traza de retiros/activaciones de usuarios (tabla local)")
 public class RetiroUsuarioController {
 
     private final RetiroUsuarioService retiroUsuarioService;
 
-    @Operation(summary = "Retirar usuario",
-            description = "Actualiza el estado del usuario en Dinámica y registra la traza del movimiento.",
+    @Operation(summary = "Registrar traza de retiro/activación",
+            description = "Registra un movimiento (retiro o activación) en la traza local.",
             tags = {"Talento Humano"})
-    @PostMapping("/retirar-usuario")
-    public ResponseEntity<?> retirarUsuario(@RequestBody RetiroUsuarioRequest request) {
-        int afectados = retiroUsuarioService.retirar(request);
-        if (afectados == 0) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "No se encontró un usuario con el documento " + request.getDocumento()));
-        }
-        return ResponseEntity.ok(Map.of("mensaje", "Usuario retirado correctamente"));
-    }
-
-    @Operation(summary = "Activar usuario",
-            description = "Reactivar un usuario cambiando su estado a 1 en Dinámica.",
-            tags = {"Talento Humano"})
-    @PostMapping("/activar-usuario")
-    public ResponseEntity<?> activarUsuario(@RequestBody ActivarUsuarioRequest request) {
-        int afectados = retiroUsuarioService.activar(request);
-        if (afectados == 0) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "No se encontró un usuario con el documento " + request.getDocumento()));
-        }
-        return ResponseEntity.ok(Map.of("mensaje", "Usuario activado correctamente"));
-    }
-
-    @Operation(summary = "Buscar usuario por documento",
-            description = "Retorna el nombre (USUDESCRI) del usuario de Dinámica por documento.",
-            tags = {"Talento Humano"})
-    @GetMapping("/usuario/{documento}")
-    public ResponseEntity<?> buscarUsuario(@PathVariable String documento) {
-        String nombre = retiroUsuarioService.buscarNombreUsuario(documento);
-        if (nombre == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "No se encontró un usuario con el documento " + documento));
-        }
-        return ResponseEntity.ok(Map.of("nombre", nombre));
+    @PostMapping("/retirados")
+    public ResponseEntity<RetiroUsuarioTrazaDTO> registrarTraza(@RequestBody RetiroUsuarioTrazaDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(retiroUsuarioService.registrarTraza(dto));
     }
 
     @Operation(summary = "Registro de usuarios retirados",

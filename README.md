@@ -41,22 +41,13 @@ gradlew.bat :app:bootRun
 
 Puerto por defecto: `8100` (cambiable en `app/src/main/resources/application.properties`).
 
-## Integración con el microservicio de Dinámica
+## Arquitectura (relación con Dinámica)
 
-Las consultas a Dinámica se hacen por **REST** (no por conexión directa a SQL Server):
+El frontend consume el microservicio de Dinámica **directamente**. Este backend **no** se
+conecta a Dinámica: solo persiste sus tablas locales en PostgreSQL:
 
-1. El frontend llama a este backend con el `Authorization: Bearer <jwt>` del usuario.
-2. `core/.../client/DinamicaRestClient` reenvía ese mismo JWT al microservicio.
-3. La URL base del microservicio se toma de `optimus.base.url` (la **misma** que usa el
-   proxy de login, para que siempre apunten al mismo servidor).
-
-Clientes por módulo:
-
-- `traslados/.../client/TrasladosDinamicaClient` → `GET /api-dinamica/traslados-internos`
-- `talentohumano/.../client/TalentohumanoDinamicaClient` → `POST /api-dinamica/usuarios/retirar`, `POST /api-dinamica/usuarios/activar`, `GET /api-dinamica/usuarios/{documento}`
-
-> Los endpoints `/api-dinamica/*` deben estar expuestos en el microservicio de Dinámica
-> (protegidos con JWT).
+- Traslados: tabla de "quitados" (`traslado_interno_quitado`).
+- Talento humano: traza de retiros/activaciones (`retiro_usuario_traza`).
 
 ## Cómo añadir un módulo nuevo
 
@@ -79,11 +70,10 @@ No se necesita tocar `core` ni otros módulos.
 
 - **Paquete base**: `com.husj.general`.
 - **Prefijo de rutas**: cada módulo expone sus endpoints con un prefijo propio.
-  El módulo traslados usa `/api-dinamica/traslados-internos` (para coincidir con
-  la ruta que ya consume el frontend).
+  Por ejemplo, traslados usa `/api/traslados-internos` y talento humano usa
+  `/api/talento-humano`.
 - **DataSources**: cada módulo define su propio `DataSource` de PostgreSQL para sus
-  tablas JPA, con **nombres únicos** (usa `@Qualifier`, evita `@Primary`). Dinámica
-  NO usa datasource: se consume por REST (ver sección de integración).
+  tablas JPA, con **nombres únicos** (usa `@Qualifier`, evita `@Primary`).
 - **Configuración compartida** (seguridad, CORS, excepciones, utilidades) va en `core`.
 
 ## Configuración de conexiones y secretos
