@@ -47,7 +47,9 @@ El frontend consume el microservicio de Dinámica **directamente**. Este backend
 conecta a Dinámica: solo persiste sus tablas locales en PostgreSQL:
 
 - Traslados: tabla de "quitados" (`traslado_interno_quitado`).
-- Talento humano: traza de retiros/activaciones (`retiro_usuario_traza`).
+- Talento humano: auditoría de retiros/activaciones (`auditoria_retiro_usuario`).
+
+Ambas tablas viven en una **única base de datos** PostgreSQL: `husjp_utilidades`.
 
 ## Cómo añadir un módulo nuevo
 
@@ -72,8 +74,9 @@ No se necesita tocar `core` ni otros módulos.
 - **Prefijo de rutas**: cada módulo expone sus endpoints con un prefijo propio.
   Por ejemplo, traslados_internos_urgencias usa `/api/traslados-internos` y talento humano usa
   `/api/talento-humano`.
-- **DataSources**: cada módulo define su propio `DataSource` de PostgreSQL para sus
-  tablas JPA, con **nombres únicos** (usa `@Qualifier`, evita `@Primary`).
+- **Base de datos**: hay una **única base PostgreSQL** (`husjp_utilidades`) con una tabla
+  por módulo (quitados y auditoría). No hace falta configuración por módulo: Spring Boot
+  autoconfigura el `DataSource` y JPA desde `application.properties`.
 - **Configuración compartida** (seguridad, CORS, excepciones, utilidades) va en `core`.
 
 ## Configuración de conexiones y secretos
@@ -81,7 +84,7 @@ No se necesita tocar `core` ni otros módulos.
 Las **contraseñas**. Se manejan así:
 
 - `application.properties` (se sube a Git): solo configuración no sensible y
-  referencias a variables de entorno (ej. `${POSTGRES_QUITADOS_PASSWORD:}`).
+  referencias a variables de entorno (ej. `${HUSJP_UTILIDADES_PASSWORD:}`).
 - `application-local.properties` (NO se sube, está en `.gitignore`): contraseñas
   del entorno local.
 - `.env.example` (se sube): plantilla con las variables de entorno necesarias.
@@ -101,10 +104,10 @@ En producción **NO usar el perfil `local`**. Definir las variables de entorno (
 de Kubernetes) y sobreescribir el perfil activo:
 
 - `SPRING_PROFILES_ACTIVE=prod`
-- `POSTGRES_QUITADOS_PASSWORD=...`
-- `POSTGRES_TALENTO_HUMANO_PASSWORD=...`
+- `HUSJP_UTILIDADES_PASSWORD=...`
 
-### DataSources (PostgreSQL)
+### Base de datos (PostgreSQL)
 
-- Traslados - tabla de quitados: `spring.datasource.quitados.*`
-- Talento humano - tabla de traza: `spring.datasource.talentohumano-traza.*`
+- Base única: `husjp_utilidades` (`spring.datasource.*`).
+  - Tabla `traslado_interno_quitado` (traslados).
+  - Tabla `auditoria_retiro_usuario` (talento humano).
