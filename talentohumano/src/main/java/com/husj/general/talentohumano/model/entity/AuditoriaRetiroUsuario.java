@@ -12,33 +12,33 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "retiro_usuario_traza")
+@Table(name = "auditoria_retiro_usuario")
 @Getter
 @Setter
-public class RetiroUsuarioTraza {
+public class AuditoriaRetiroUsuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "documento_retirado", length = 32)
-    private String documentoRetirado;
+    @Column(name = "documento", length = 32)
+    private String documento;
 
-    @Column(name = "usuario_retira", length = 32)
-    private String usuarioRetira;
+    @Column(name = "usuario_ejecuta", length = 32)
+    private String usuarioEjecuta;
 
-    @Column(name = "nombre_usuario_retira", length = 255)
-    private String nombreUsuarioRetira;
+    @Column(name = "nombre_usuario_ejecuta", length = 255)
+    private String nombreUsuarioEjecuta;
 
-    @Column(name = "fecha_retiro")
-    private LocalDateTime fechaRetiro;
+    @Column(name = "fecha_registro")
+    private LocalDateTime fechaRegistro;
 
     @Column(name = "observacion", columnDefinition = "TEXT")
     private String observacion;
 
-    @Column(name = "estado", length = 16)
-    private String estado;
+    @Column(name = "accion", length = 16)
+    private String accion;
 
     @Column(name = "oculto")
     private Boolean oculto = false;

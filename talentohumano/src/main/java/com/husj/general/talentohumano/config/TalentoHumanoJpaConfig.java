@@ -24,7 +24,7 @@ public class TalentoHumanoJpaConfig {
 
     @Bean
     public LocalContainerEntityManagerFactoryBean talentohumanoEntityManagerFactory(
-            @Qualifier("talentohumanoTrazaDataSource") DataSource dataSource) {
+            @Qualifier("talentohumanoAuditoriaDataSource") DataSource dataSource) {
         LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(dataSource);
         em.setPackagesToScan("com.husj.general.talentohumano.model.entity");

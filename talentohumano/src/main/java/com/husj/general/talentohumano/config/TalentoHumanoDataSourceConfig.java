@@ -12,22 +12,22 @@ import javax.sql.DataSource;
 @Slf4j
 public class TalentoHumanoDataSourceConfig {
 
-    @Value("${spring.datasource.talentohumano-traza.jdbc-url}")
-    private String trazaUrl;
+    @Value("${spring.datasource.talentohumano-auditoria.jdbc-url}")
+    private String auditoriaUrl;
 
-    @Value("${spring.datasource.talentohumano-traza.username}")
-    private String trazaUser;
+    @Value("${spring.datasource.talentohumano-auditoria.username}")
+    private String auditoriaUser;
 
-    @Value("${spring.datasource.talentohumano-traza.password}")
-    private String trazaPassword;
+    @Value("${spring.datasource.talentohumano-auditoria.password}")
+    private String auditoriaPassword;
 
     @Bean
-    public DataSource talentohumanoTrazaDataSource() {
-        log.info("Iniciando PostgreSQL datasource (talento humano traza): {}", trazaUrl);
+    public DataSource talentohumanoAuditoriaDataSource() {
+        log.info("Iniciando PostgreSQL datasource (talento humano auditoria): {}", auditoriaUrl);
         return DataSourceBuilder.create()
-                .url(trazaUrl)
-                .username(trazaUser)
-                .password(trazaPassword)
+                .url(auditoriaUrl)
+                .username(auditoriaUser)
+                .password(auditoriaPassword)
                 .driverClassName("org.postgresql.Driver")
                 .build();
     }
