@@ -10,8 +10,6 @@ public interface AuditoriaRetiroUsuarioService {
 
     List<AuditoriaRetiroUsuarioDTO> listarAuditoria();
 
-    AuditoriaRetiroUsuarioDTO obtenerAuditoria(Long id);
-
     void actualizarAuditoria(Long id, AuditoriaRetiroUsuarioDTO dto);
 
     void eliminarAuditoria(Long id);

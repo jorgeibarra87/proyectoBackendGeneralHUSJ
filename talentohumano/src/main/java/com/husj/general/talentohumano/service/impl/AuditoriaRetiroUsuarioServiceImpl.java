@@ -38,11 +38,6 @@ public class AuditoriaRetiroUsuarioServiceImpl implements AuditoriaRetiroUsuario
     }
 
     @Override
-    public AuditoriaRetiroUsuarioDTO obtenerAuditoria(Long id) {
-        return auditoriaJpaRepository.findById(id).map(this::toDto).orElse(null);
-    }
-
-    @Override
     public void actualizarAuditoria(Long id, AuditoriaRetiroUsuarioDTO dto) {
         auditoriaJpaRepository.findById(id).ifPresent(a -> {
             a.setDocumento(dto.getDocumento());

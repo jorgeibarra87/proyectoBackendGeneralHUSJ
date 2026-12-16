@@ -43,18 +43,6 @@ public class AuditoriaRetiroUsuarioController {
         return ResponseEntity.ok(auditoriaService.listarAuditoria());
     }
 
-    @Operation(summary = "Obtener una auditoría por id",
-            description = "Retorna un registro de auditoría por su id.",
-            tags = {"Talento Humano"})
-    @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerAuditoria(@PathVariable Long id) {
-        AuditoriaRetiroUsuarioDTO dto = auditoriaService.obtenerAuditoria(id);
-        if (dto == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("mensaje", "Registro no encontrado"));
-        }
-        return ResponseEntity.ok(dto);
-    }
-
     @Operation(summary = "Actualizar una auditoría",
             description = "Actualiza los campos editables de un registro de auditoría.",
             tags = {"Talento Humano"})
