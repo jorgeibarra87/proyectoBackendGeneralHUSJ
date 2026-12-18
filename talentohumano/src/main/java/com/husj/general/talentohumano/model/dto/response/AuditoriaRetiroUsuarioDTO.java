@@ -7,8 +7,7 @@ import java.time.LocalDateTime;
 @Data
 public class AuditoriaRetiroUsuarioDTO {
     private Long id;
-    private String usuarioRetirado;
-    private String nombreUsuarioRetirado;
+    private String documento;
     private String usuarioEjecuta;
     private String nombreUsuarioEjecuta;
     private LocalDateTime fechaRegistro;
