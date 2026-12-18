@@ -25,6 +25,12 @@ public class AuditoriaRetiroUsuario {
     @Column(name = "documento", length = 32)
     private String documento;
 
+    @Column(name = "usuario_retirado", length = 32)
+    private String usuarioRetirado;
+
+    @Column(name = "nombre_usuario_retirado", length = 255)
+    private String nombreUsuarioRetirado;
+
     @Column(name = "usuario_ejecuta", length = 32)
     private String usuarioEjecuta;
 

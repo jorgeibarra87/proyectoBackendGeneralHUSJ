@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 public class AuditoriaRetiroUsuarioDTO {
     private Long id;
     private String documento;
+    private String usuarioRetirado;
+    private String nombreUsuarioRetirado;
     private String usuarioEjecuta;
     private String nombreUsuarioEjecuta;
     private LocalDateTime fechaRegistro;
