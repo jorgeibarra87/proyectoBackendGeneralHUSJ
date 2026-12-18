@@ -20,7 +20,8 @@ public class AuditoriaRetiroUsuarioServiceImpl implements AuditoriaRetiroUsuario
     @Override
     public AuditoriaRetiroUsuarioDTO registrarAuditoria(AuditoriaRetiroUsuarioDTO dto) {
         AuditoriaRetiroUsuario a = new AuditoriaRetiroUsuario();
-        a.setDocumento(dto.getDocumento());
+        a.setUsuarioRetirado(dto.getUsuarioRetirado());
+        a.setNombreUsuarioRetirado(dto.getNombreUsuarioRetirado());
         a.setUsuarioEjecuta(dto.getUsuarioEjecuta());
         a.setNombreUsuarioEjecuta(dto.getNombreUsuarioEjecuta());
         a.setObservacion(dto.getObservacion());
@@ -40,7 +41,8 @@ public class AuditoriaRetiroUsuarioServiceImpl implements AuditoriaRetiroUsuario
     @Override
     public void actualizarAuditoria(Long id, AuditoriaRetiroUsuarioDTO dto) {
         auditoriaJpaRepository.findById(id).ifPresent(a -> {
-            a.setDocumento(dto.getDocumento());
+            a.setUsuarioRetirado(dto.getUsuarioRetirado());
+            a.setNombreUsuarioRetirado(dto.getNombreUsuarioRetirado());
             a.setUsuarioEjecuta(dto.getUsuarioEjecuta());
             a.setNombreUsuarioEjecuta(dto.getNombreUsuarioEjecuta());
             a.setObservacion(dto.getObservacion());
@@ -60,7 +62,8 @@ public class AuditoriaRetiroUsuarioServiceImpl implements AuditoriaRetiroUsuario
     private AuditoriaRetiroUsuarioDTO toDto(AuditoriaRetiroUsuario a) {
         AuditoriaRetiroUsuarioDTO dto = new AuditoriaRetiroUsuarioDTO();
         dto.setId(a.getId());
-        dto.setDocumento(a.getDocumento());
+        dto.setUsuarioRetirado(a.getUsuarioRetirado());
+        dto.setNombreUsuarioRetirado(a.getNombreUsuarioRetirado());
         dto.setUsuarioEjecuta(a.getUsuarioEjecuta());
         dto.setNombreUsuarioEjecuta(a.getNombreUsuarioEjecuta());
         dto.setFechaRegistro(a.getFechaRegistro());
